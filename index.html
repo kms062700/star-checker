@@ -5,115 +5,243 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Draw Perfect Star</title>
 <style>
-  :root{
-    --bg:#ffffff;
-    --muted:#e6e9ee;
-    --line:#111213;
-    --panel:#fafbfc;
-    --accent:#0b66ff;
-    --shadow: 0 6px 18px rgba(12,15,30,0.06);
-    --radius:10px;
-    font-family: Inter, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", Roboto, Arial;
-  }
-  html,body{height:100%;margin:0;background:var(--bg);color:var(--line);}
-  .wrap{max-width:920px;margin:18px auto;padding:14px;}
-  header{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
-  h1{font-size:18px;margin:0;font-weight:600;}
-  p.lead{margin:0;color:#56616a;font-size:13px;}
-  .board{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;}
-  .canvas-wrap{
-    width:640px;height:640px;border-radius:12px;border:1px solid var(--muted);box-shadow:var(--shadow);
-    background:var(--panel);position:relative;overflow:hidden;
-  }
-  canvas{width:100%;height:100%;display:block;touch-action:none;}
-  .controls{
-    min-width:220px;max-width:240px;display:flex;flex-direction:column;gap:10px;
-  }
-  .panel{
-    background:#fff;border-radius:10px;padding:12px;border:1px solid var(--muted);box-shadow:var(--shadow);
-  }
-  .btn{display:inline-block;padding:8px 12px;border-radius:8px;border:1px solid #d7dbe1;background:#fff;color:var(--line);cursor:pointer;font-weight:600;}
-  .btn.primary{background:var(--accent);color:#fff;border-color:rgba(11,102,255,0.9);}
-  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
-  label.small{font-size:12px;color:#6b7680;}
-  #score{font-weight:700;font-size:20px;color:var(--line);text-align:center;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--muted);}
-  input[type=range]{width:160px;}
-  .muted{color:#6b7680;font-size:13px;}
-  #history{margin-top:10px;font-size:12px;color:#3b4750;max-height:180px;overflow:auto;}
-  .hint{font-size:12px;color:#6b7680;margin-bottom:6px;}
-  @media(max-width:820px){
-    .canvas-wrap{width:100%;height:68vh;}
-    .controls{width:100%;}
-    .board{flex-direction:column;}
-  }
+:root{
+  --bg:#ffffff;
+  --muted:#e6e9ee;
+  --line:#111213;
+  --panel:#fafbfc;
+  --accent:#0b66ff;
+  --shadow:0 6px 18px rgba(12,15,30,0.06);
+  --radius:10px;
+  font-family: Inter, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", Roboto, Arial;
+}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--line);}
+.wrap{max-width:920px;margin:18px auto;padding:14px;}
+header{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+h1{font-size:18px;margin:0;font-weight:600;}
+p.lead{margin:0;color:#56616a;font-size:13px;}
+.board{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;}
+.canvas-wrap{
+  width:640px;height:640px;border-radius:12px;border:1px solid var(--muted);box-shadow:var(--shadow);
+  background:var(--panel);position:relative;overflow:hidden;
+}
+canvas{width:100%;height:100%;display:block;touch-action:none;}
+.controls{
+  min-width:220px;max-width:240px;display:flex;flex-direction:column;gap:10px;
+}
+.panel{
+  background:#fff;border-radius:10px;padding:12px;border:1px solid var(--muted);box-shadow:var(--shadow);
+}
+.btn{display:inline-block;padding:8px 12px;border-radius:8px;border:1px solid #d7dbe1;background:#fff;color:var(--line);cursor:pointer;font-weight:600;}
+.btn.primary{background:var(--accent);color:#fff;border-color:rgba(11,102,255,0.9);}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+label.small{font-size:12px;color:#6b7680;}
+#score{font-weight:700;font-size:20px;color:var(--line);text-align:center;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--muted);}
+input[type=range]{width:160px;}
+.muted{color:#6b7680;font-size:13px;}
+#history{margin-top:10px;font-size:12px;color:#3b4750;max-height:180px;overflow:auto;}
+.hint{font-size:12px;color:#6b7680;margin-bottom:6px;}
+@media(max-width:820px){
+  .canvas-wrap{width:100%;height:68vh;}
+  .controls{width:100%;}
+  .board{flex-direction:column;}
+}
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>Draw Perfect Star</h1>
-        <p class="lead">캔버스에 손가락·마우스로 별을 그린 뒤 <strong>채점</strong>을 눌러 정확도를 확인하세요.</p>
-      </div>
-    </header>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Draw Perfect Star</h1>
+    <p class="lead">캔버스에 손가락·마우스로 별을 그린 뒤 <strong>채점</strong>을 눌러 정확도를 확인하세요.</p>
+  </div>
+</header>
 
-    <div class="board">
-      <div class="canvas-wrap panel" id="canvasWrap">
-        <canvas id="drawCanvas" width="640" height="640"></canvas>
-        <canvas id="overlayCanvas" width="640" height="640" style="position:absolute;left:0;top:0;pointer-events:none;"></canvas>
-      </div>
-
-      <div class="controls">
-        <div class="panel">
-          <div class="row" style="justify-content:space-between;align-items:center;">
-            <div class="muted">Score</div>
-            <div id="score">— %</div>
-          </div>
-          <div style="height:8px;"></div>
-
-          <div class="row" style="justify-content:space-between;">
-            <button class="btn primary" id="btnScore">채점</button>
-            <button class="btn" id="btnClear">Clear</button>
-            <button class="btn" id="btnUndo">Undo</button>
-          </div>
-
-          <div style="height:8px;"></div>
-
-          <div>
-            <label class="small">템플릿 오버레이 <input type="checkbox" id="chkOverlay" checked></label>
-          </div>
-
-          <div style="height:8px;"></div>
-
-          <div class="row" style="align-items:center;">
-            <label class="small">민감도</label>
-            <input id="sensitivity" type="range" min="0.3" max="3" step="0.01" value="1.0">
-            <div style="width:34px;text-align:right;font-weight:600;color:#39464f" id="sensVal">1.00</div>
-          </div>
-
-          <div style="height:10px;"></div>
-          <div class="hint">알고리즘: 정규화 → 회전 보정 → 평균 최근접 거리 기반</div>
-        </div>
-
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div class="muted">히스토리</div>
-            <button class="btn" id="btnClearHistory">지우기</button>
-          </div>
-          <div id="history"></div>
-        </div>
-
-        <div style="display:flex;gap:8px;">
-          <button class="btn" id="btnSavePNG">PNG 저장</button>
-          <button class="btn" id="btnSample">샘플</button>
-        </div>
-      </div>
-    </div>
+<div class="board">
+  <div class="canvas-wrap panel" id="canvasWrap">
+    <canvas id="drawCanvas" width="640" height="640"></canvas>
+    <canvas id="overlayCanvas" width="640" height="640" style="position:absolute;left:0;top:0;pointer-events:none;"></canvas>
   </div>
 
+  <div class="controls">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;align-items:center;">
+        <div class="muted">Score</div>
+        <div id="score">— %</div>
+      </div>
+      <div style="height:8px;"></div>
+
+      <div class="row" style="justify-content:space-between;">
+        <button class="btn primary" id="btnScore">채점</button>
+        <button class="btn" id="btnClear">Clear</button>
+        <button class="btn" id="btnUndo">Undo</button>
+      </div>
+
+      <div style="height:8px;"></div>
+
+      <div>
+        <label class="small">템플릿 오버레이 <input type="checkbox" id="chkOverlay" checked></label>
+      </div>
+
+      <div style="height:8px;"></div>
+
+      <div class="row" style="align-items:center;">
+        <label class="small">민감도</label>
+        <input id="sensitivity" type="range" min="0.3" max="3" step="0.01" value="1.0">
+        <div style="width:34px;text-align:right;font-weight:600;color:#39464f" id="sensVal">1.00</div>
+      </div>
+
+      <div style="height:10px;"></div>
+      <div class="hint">알고리즘: 정규화 → 회전 보정 → 평균 최근접 거리 기반</div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="muted">히스토리</div>
+        <button class="btn" id="btnClearHistory">지우기</button>
+      </div>
+      <div id="history"></div>
+    </div>
+
+    <div style="display:flex;gap:8px;">
+      <button class="btn" id="btnSavePNG">PNG 저장</button>
+      <button class="btn" id="btnSample">샘플</button>
+    </div>
+  </div>
+</div>
+</div>
+
 <script>
-// 모든 JS는 이전 버전과 동일 — 터치, 채점, 히스토리, 템플릿 오버레이 포함
-// … (중략, 위 코드 그대로 사용)
+(() => {
+const drawCanvas = document.getElementById('drawCanvas');
+const overlayCanvas = document.getElementById('overlayCanvas');
+const dctx = drawCanvas.getContext('2d');
+const octx = overlayCanvas.getContext('2d');
+
+let drawing=false, strokes=[], currentStroke=null;
+let showTemplate = document.getElementById('chkOverlay').checked;
+const strokeWidth=6, strokeColor='#111';
+
+function clearCanvas(ctx){ ctx.clearRect(0,0,drawCanvas.width,drawCanvas.height); }
+function windowToCanvas(x,y){
+  const rect=drawCanvas.getBoundingClientRect();
+  const sx=drawCanvas.width/rect.width;
+  const sy=drawCanvas.height/rect.height;
+  return { x:(x-rect.left)*sx, y:(y-rect.top)*sy };
+}
+
+function pointerDown(e){
+  e.preventDefault();
+  drawing=true;
+  currentStroke=[];
+  strokes.push(currentStroke);
+  const p=e.touches?e.touches[0]:e;
+  const pt=windowToCanvas(p.clientX,p.clientY);
+  currentStroke.push(pt);
+}
+
+function pointerMove(e){
+  if(!drawing) return;
+  e.preventDefault();
+  const p=e.touches?e.touches[0]:e;
+  const pt=windowToCanvas(p.clientX,p.clientY);
+  const last=currentStroke[currentStroke.length-1];
+  if(!last || Math.hypot(last.x-pt.x,last.y-pt.y)>1.2){
+    currentStroke.push(pt);
+    dctx.beginPath();
+    dctx.moveTo(last.x,last.y);
+    dctx.lineTo(pt.x,pt.y);
+    dctx.lineCap='round';
+    dctx.lineJoin='round';
+    dctx.lineWidth=strokeWidth;
+    dctx.strokeStyle=strokeColor;
+    dctx.stroke();
+  }
+}
+
+function pointerUp(e){ if(!drawing) return; drawing=false; currentStroke=null; redrawAll(); }
+
+drawCanvas.addEventListener('mousedown', pointerDown);
+drawCanvas.addEventListener('touchstart', pointerDown, {passive:false});
+drawCanvas.addEventListener('mousemove', pointerMove);
+drawCanvas.addEventListener('touchmove', pointerMove, {passive:false});
+window.addEventListener('mouseup', pointerUp);
+window.addEventListener('touchend', pointerUp);
+
+function redrawAll(){
+  clearCanvas(dctx);
+  dctx.lineCap='round';dctx.lineJoin='round';
+  for(const s of strokes){
+    if(!s || s.length===0) continue;
+    dctx.beginPath();
+    dctx.moveTo(s[0].x,s[0].y);
+    for(let i=1;i<s.length;i++) dctx.lineTo(s[i].x,s[i].y);
+    dctx.lineWidth=strokeWidth;
+    dctx.strokeStyle=strokeColor;
+    dctx.stroke();
+  }
+}
+
+document.getElementById('btnClear').addEventListener('click', ()=>{ strokes=[]; redrawAll(); setScore('— %'); saveHistory(); });
+document.getElementById('btnUndo').addEventListener('click', ()=>{ strokes.pop(); redrawAll(); setScore('— %'); saveHistory(); });
+document.getElementById('chkOverlay').addEventListener('change', (e)=>{ showTemplate=e.target.checked; drawTemplateOverlay(); });
+const sensSlider=document.getElementById('sensitivity');
+const sensVal=document.getElementById('sensVal');
+sensSlider.addEventListener('input', ()=>{ sensVal.textContent=Number(sensSlider.value).toFixed(2); });
+
+document.getElementById('btnSample').addEventListener('click', ()=>{
+  strokes=[ generateStarStroke(320,320,220,90,5,0.02) ];
+  redrawAll(); drawTemplateOverlay(); setScore('— %');
+});
+
+document.getElementById('btnSavePNG').addEventListener('click', ()=>{
+  const tmp=document.createElement('canvas'); tmp.width=drawCanvas.width; tmp.height=drawCanvas.height;
+  const tctx=tmp.getContext('2d');
+  tctx.fillStyle='#fff'; tctx.fillRect(0,0,tmp.width,tmp.height);
+  tctx.drawImage(drawCanvas,0,0); tctx.drawImage(overlayCanvas,0,0);
+  const url=tmp.toDataURL('image/png');
+  const a=document.createElement('a'); a.href=url; a.download='star_check.png'; a.click();
+});
+
+document.getElementById('btnScore').addEventListener('click', ()=>{
+  const pts=gatherPointsFromStrokes();
+  if(pts.length<12){ alert('별을 충분히 그려주세요.'); return; }
+  const template=makeStarPoints(320,320,220,90);
+  const normalizedUser=normalizePoints(pts);
+  const normalizedTemplate=normalizePoints(template);
+  const best=findBestRotationError(normalizedUser, normalizedTemplate,0.5);
+  const sensitivity=parseFloat(sensSlider.value)||1.0;
+  const percent=Math.max(0, Math.min(100,100*(1-(best.error/sensitivity))));
+  setScore(percent.toFixed(1)+' %');
+  drawTemplateOverlay(best.theta);
+  addHistory(percent.toFixed(1), best.error, best.theta);
+  saveHistory();
+});
+
+function setScore(t){ document.getElementById('score').textContent=t; }
+
+function gatherPointsFromStrokes(){ const out=[]; for(const s of strokes) for(const p of s) out.push({x:p.x,y:p.y}); return out; }
+function makeStarPoints(cx,cy,outerR,innerR,points=5){ const arr=[]; const step=Math.PI/points; let angle=-Math.PI/2; for(let i=0;i<points*2;i++){ const r=(i%2===0)?outerR:innerR; arr.push({x:cx+Math.cos(angle)*r,y:cy+Math.sin(angle)*r}); angle+=step; } return arr; }
+function generateStarStroke(cx,cy,outerR,innerR,points=5,jitter=0.0){ const verts=[]; const step=Math.PI/points; let angle=-Math.PI/2; for(let i=0;i<points*2;i++){ const r=(i%2===0)?outerR:innerR; verts.push({x: cx+Math.cos(angle)*r,y: cy+Math.sin(angle)*r}); angle+=step; } const order=[0,2,4,1,3]; const seq=[]; for(let k=0;k<order.length;k++){ const a=verts[order[k]]; const b=verts[order[(k+1)%order.length]]; const seg=18; for(let s=0;s<seg;s++){ const t=s/(seg-1); const x=a.x*(1-t)+b.x*t+(Math.random()-0.5)*jitter*10; const y=a.y*(1-t)+b.y*t+(Math.random()-0.5)*jitter*10; seq.push({x,y}); } } return seq; }
+
+function normalizePoints(pts){ if(!pts || pts.length===0) return []; const cx=pts.reduce((s,p)=>s+p.x,0)/pts.length; const cy=pts.reduce((s,p)=>s+p.y,0)/pts.length; const centered=pts.map(p=>({x:p.x-cx,y:p.y-cy})); const meanR=centered.reduce((s,p)=>s+Math.hypot(p.x,p.y),0)/centered.length||1; return centered.map(p=>({x:p.x/meanR,y:p.y/meanR})); }
+
+function meanNearest(A,B){ if(!A.length || !B.length) return Infinity; let s=0; for(let i=0;i<A.length;i++){ const a=A[i]; let best=Infinity; for(let j=0;j<B.length;j++){ const b=B[j]; const d=Math.hypot(a.x-b.x,a.y-b.y); if(d<best) best=d; } s+=best; } return s/A.length; }
+function symmetricError(A,B){ return (meanNearest(A,B)+meanNearest(B,A))/2; }
+function rotatePoints(pts,deg){ const th=deg*Math.PI/180,c=Math.cos(th),s=Math.sin(th); return pts.map(p=>({x:p.x*c-p.y*s,y:p.x*s+p.y*c})); }
+function findBestRotationError(userNorm, templateNorm, stepDeg=1.0){ let best={theta:0,error:Infinity}; for(let th=0;th<360;th+=stepDeg){ const tRot=rotatePoints(templateNorm,th); const err=symmetricError(userNorm,tRot); if(err<best.error){ best.error=err; best.theta=th; } } return best; }
+
+function drawTemplateOverlay(bestAngle=0){ clearCanvas(octx); if(!showTemplate) return; const cx=drawCanvas.width/2,cy=drawCanvas.height/2; const outer=220,inner=90; const pts=makeStarPoints(cx,cy,outer,inner); octx.save(); octx.translate(cx,cy); octx.rotate((bestAngle||0)*Math.PI/180); octx.translate(-cx,-cy); octx.beginPath(); octx.moveTo(pts[0].x,pts[0].y); for(let i=1;i<pts.length;i++) octx.lineTo(pts[i].x,pts[i].y); octx.closePath(); octx.strokeStyle='rgba(15,20,25,0.08)'; octx.lineWidth=4;octx.stroke(); octx.restore(); }
+
+drawTemplateOverlay();
+
+function addHistory(score,err,theta){ const list=loadHistory(); list.unshift({score,err,theta,t:new Date().toISOString()}); if(list.length>100) list.pop(); localStorage.setItem('star_hist_v1',JSON.stringify(list)); renderHistory(); }
+function loadHistory(){ try{return JSON.parse(localStorage.getItem('star_hist_v1')||'[]');}catch(e){return [];} }
+function saveHistory(){ renderHistory(); }
+function clearHistory(){ localStorage.removeItem('star_hist_v1'); renderHistory(); }
+document.getElementById('btnClearHistory').addEventListener('click', ()=>{ if(confirm('히스토리를 지우시겠어요?')) clearHistory(); });
+function renderHistory(){ const el=document.getElementById('history'); const list=loadHistory(); el.innerHTML=''; if(list.length===0){ el.innerHTML='<div class="muted" style="padding:8px 0;">아직 기록이 없습니다.</div>'; return; } for(const it of list){ const d=new Date(it.t); const row=document.createElement('div'); row.style.padding='6px 0'; row.style.borderBottom='1px solid rgba(11,17,23,0.03)'; row.textContent=`${d.toLocaleString()} — ${it.score}% (err:${it.err.toFixed(4)}, θ:${it.theta.toFixed(1)}°)`; el.appendChild(row); } }
+})();
 </script>
 </body>
 </html>
